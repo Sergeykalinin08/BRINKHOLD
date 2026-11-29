@@ -9,7 +9,7 @@
   "collisionKind":1,
   "collisionTolerance":0,
   "DynamicTexturePage":false,
-  "edgeFiltering":false,
+  "edgeFiltering":true,
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"1f5d6614-000d-4c51-b3d8-059da835b40c","name":"1f5d6614-000d-4c51-b3d8-059da835b40c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
