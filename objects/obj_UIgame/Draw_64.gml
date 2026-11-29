@@ -74,9 +74,9 @@ draw_set_color(c_white);
 // Ромбовые кнопки на панели: меню, сохранить, загрузить.
 ui_draw_sprite_btn(spr_menu_button, lay.menu);
 
-// Текстовая колонка справа от кнопок: под баром ресурсов.
-var info_x = lay.col_x + lay.col_w + 20;
-var info_y = lay.bar.h + 14;
+// Текстовая информация: под ресурс-баром слева вверху.
+var info_x = 20;
+var info_y = lay.bar.h + 34;
 
 with (obj_session_controller) {
     if (!global.settings_open) {
@@ -88,7 +88,7 @@ with (obj_session_controller) {
         ui_draw_sprite_btn(spr_loadsave_button, lay.load);
         if (current_time < status_until) {
             draw_set_color(c_yellow);
-            draw_text(info_x, lay.col_y + 2, status_text);
+            draw_text(info_x, lay.bar.h + 12, status_text);
         }
         draw_set_color(c_white);
         draw_set_font(previous_font);
@@ -98,10 +98,10 @@ with (obj_session_controller) {
 with(obj_day_controller) {
     if(!global.settings_open) {
         var old_font=draw_get_font();draw_set_font(Rus);draw_set_halign(fa_left);draw_set_valign(fa_top);
-        // Завершить день / идёт ночь.
-        ui_draw_game_btn(lay.day, phase=="day"?make_color_rgb(60,105,65):make_color_rgb(75,45,45),
-            phase=="day"?"Завершить день":(phase=="night"?"Идёт ночь":"Поражение"));
-        ui_draw_game_btn(lay.test, make_color_rgb(135,55,45), "Тест: убить врагов");
+        // Завершить день (спрайт меняется на "идёт ночь" до конца ночи).
+        ui_draw_sprite_btn(phase == "day" ? spr_endday : spr_night, lay.day,
+            phase == "day" ? c_white : c_gray);
+        ui_draw_sprite_btn(spr_killenemy, lay.test, phase == "day" ? c_white : c_gray);
         draw_set_color(c_white);
         draw_text(info_x, info_y, "День "+string(number)+" / "+(phase=="day"?"Подготовка":(phase=="night"?"Атака":"Забег завершён")));
         draw_text(info_x, info_y + 22, number<=rules.safe?"Безопасных дней осталось: "+string(rules.safe-number+1):"Направлений атаки: "+string(array_length(plan)));
@@ -141,11 +141,11 @@ if (!global.settings_open) {
     }
     draw_set_color(c_white);
     if (build_selected >= 0) {
-        draw_text(info_x, lay.col_y + 2,
+        draw_text(info_x, lay.bar.h + 12,
             build_catalog[build_selected][1] + " — ЛКМ: поставить / Esc: отмена"
             + (keyboard_check(vk_control) ? " / Ctrl: серия построек" : ""));
     } else if (build_message != "") {
-        draw_text(info_x, lay.col_y + 2, build_message);
+        draw_text(info_x, lay.bar.h + 12, build_message);
     }
 
     // Подсказка после 0.5 секунды наведения на иконку: цена и назначение.
@@ -173,14 +173,23 @@ if (!global.settings_open) {
     }
     draw_set_color(c_white);
     draw_set_font(shop_font);
-    // Кнопки обороны поселения.
-    ui_draw_game_btn(lay.auto, global.auto_lines ? make_color_rgb(77,86,69) : make_color_rgb(73,46,46),
-        global.auto_lines ? "Авто-линии: ВКЛ" : "Авто-линии: ВЫКЛ");
-    ui_draw_game_btn(lay.train, global.train_mode == "line" ? make_color_rgb(77,86,69) : make_color_rgb(47,65,54),
-        global.train_mode == "line"
-        ? "Новые юниты: линия " + string(global.train_line + 1)
-        : "Новые юниты: поровну");
-    if (global.pick_line) draw_text(info_x, lay.train.y + lay.train.h / 2, "Кликните по линии на карте");
+    // Кнопки обороны поселения (спрайты, правый нижний угол).
+    // Авто-линии: серым, когда выключено.
+    ui_draw_sprite_btn(spr_avtoperexod, lay.auto, global.auto_lines ? c_white : c_gray);
+    // Новые юниты: равномерно или спрайт выбранной линии 1..4.
+    var train_spr = spr_ravnomerno;
+    if (global.train_mode == "line") {
+        var line_sprs = [spr_line1, spr_line2, spr_line3, spr_line4];
+        train_spr = line_sprs[clamp(global.train_line, 0, 3)];
+    }
+    ui_draw_sprite_btn(train_spr, lay.train);
+    if (global.pick_line) {
+        // Режим выбора линии: подсветка кнопки.
+        draw_set_color(c_yellow);
+        draw_rectangle(lay.train.x - 3, lay.train.y - 3, lay.train.x + lay.train.w + 3, lay.train.y + lay.train.h + 3, true);
+        draw_set_color(c_white);
+        draw_text(info_x, lay.bar.h + 12, "Кликните по линии на карте");
+    }
     draw_set_color(c_white);
 }
 

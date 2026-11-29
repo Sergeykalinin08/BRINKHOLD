@@ -8,20 +8,25 @@ function game_ui_layout() {
     var gui_w = display_get_gui_width();
     var gui_h = display_get_gui_height();
     var cfg = ui_layout_config();
-    var total = cfg.btn_h_day + cfg.column_gap + cfg.btn_h_test + cfg.column_gap
-        + cfg.btn_h_auto + cfg.column_gap + cfg.btn_h_train;
-    var by = (gui_h - total) / 2;
+    // Правая нижняя колонка кнопок: день, тест (убить врагов), авто-линии, новые юниты.
+    // Размер берём из спрайта кнопки дня (все кнопки одного размера).
+    var bw = sprite_get_width(spr_endday);
+    var bh = sprite_get_height(spr_endday);
+    var gap = cfg.right_btn_gap;
+    var total = bh * 4 + gap * 3;
+    var bx = gui_w - bw - cfg.right_btn_margin_x;
+    var by0 = gui_h - total - cfg.right_btn_margin_bottom;
     var lay = {};
-    lay.day = {x: cfg.column_x, y: by, w: cfg.column_w, h: cfg.btn_h_day}; by += cfg.btn_h_day + cfg.column_gap;
-    lay.test = {x: cfg.column_x, y: by, w: cfg.column_w, h: cfg.btn_h_test}; by += cfg.btn_h_test + cfg.column_gap;
-    lay.auto = {x: cfg.column_x, y: by, w: cfg.column_w, h: cfg.btn_h_auto}; by += cfg.btn_h_auto + cfg.column_gap;
-    lay.train = {x: cfg.column_x, y: by, w: cfg.column_w, h: cfg.btn_h_train}; by += cfg.btn_h_train;
-    lay.col_x = cfg.column_x;
-    lay.col_y = (gui_h - total) / 2;
-    lay.col_w = cfg.column_w;
+    lay.day = {x: bx, y: by0, w: bw, h: bh};
+    lay.test = {x: bx, y: by0 + (bh + gap), w: bw, h: bh};
+    lay.auto = {x: bx, y: by0 + (bh + gap) * 2, w: bw, h: bh};
+    lay.train = {x: bx, y: by0 + (bh + gap) * 3, w: bw, h: bh};
+    // Рамка колонки для проверки "курсор над интерфейсом" и якоря текстов.
+    lay.col_x = bx;
+    lay.col_y = by0;
+    lay.col_w = bw;
     lay.col_h = total;
-    // Рамка колонки для проверки "курсор над интерфейсом".
-    lay.column = {x: cfg.column_x - 10, y: lay.col_y - 10, w: cfg.column_w + 20, h: total + 20};
+    lay.column = {x: bx - 10, y: by0 - 10, w: bw + 20, h: total + 20};
     // Ресурс-бар: левый верхний угол.
     lay.bar = {x: 0, y: 0, w: sprite_get_width(spr_resource_bar), h: sprite_get_height(spr_resource_bar)};
     // Декоративная панель: правый верхний угол.
@@ -64,12 +69,14 @@ function ui_draw_game_btn(_r, _color, _text) {
 }
 
 // Спрайт-кнопка с анимацией наведения как в главном меню (масштаб 1.06).
+// _blend — оттенок неактивной кнопки (по умолчанию c_white).
 function ui_draw_sprite_btn(_spr, _r) {
+    var _blend = argument_count > 2 ? argument[2] : c_white;
     var hovered = ui_in_rect(_r);
     var sc = hovered ? 1.06 : 1;
     var w = _r.w * sc, h = _r.h * sc;
     var bx = _r.x + (_r.w - w) / 2;
     var by = _r.y + (_r.h - h) / 2;
-    draw_sprite_ext(_spr, 0, bx, by, sc, sc, 0, c_white, 1);
+    draw_sprite_ext(_spr, 0, bx, by, sc, sc, 0, _blend, 1);
     return hovered;
 }

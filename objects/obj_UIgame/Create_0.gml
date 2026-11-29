@@ -15,6 +15,10 @@ global.ui_menu_h = 62;
 if (!variable_global_exists("music_volume")) {
     global.music_volume = 1;
 }
+// Рейтинг игрока за убийства вражеских юнитов (T1 = 1, T2 = 2, T3 = 3).
+if (!variable_global_exists("player_rating")) {
+    global.player_rating = 0;
+}
 // Выделение области для перестановки защитников и балансировка авто-линий.
 sel_active = false;
 sel_x1 = 0; sel_y1 = 0; sel_x2 = 0; sel_y2 = 0;

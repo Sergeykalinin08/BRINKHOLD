@@ -63,4 +63,18 @@ for (var i = 0; i < total_res; i++) {
 }
 draw_set_color(c_white);
 
+// === РЕЙТИНГ ИГРОКА (за убийства) — спрайты-цифры spr_0..spr_9 ===
+// Прижато к правому краю бара ресурсов.
+var rating = variable_global_exists("player_rating") ? global.player_rating : 0;
+var rating_str = string(rating);
+var digit_w = sprite_get_width(spr_0);
+var digit_h = sprite_get_height(spr_0);
+var rating_x = bar_x + bar_w - 10 - string_length(rating_str) * digit_w;
+var rating_y = bar_y + (bar_h - digit_h) / 2;
+for (var ri = 1; ri <= string_length(rating_str); ri++) {
+    var digit = real(string_char_at(rating_str, ri));
+    draw_sprite(asset_get_index("spr_" + string(digit)), 0,
+        rating_x + (ri - 1) * digit_w, rating_y);
+}
+
 draw_set_font(resource_font);

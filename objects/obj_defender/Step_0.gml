@@ -36,6 +36,8 @@ if (night) {
             attack_timer = 0;
             foe.hp -= dmg;
             if (foe.hp <= 0) {
+                // Рейтинг за убийство: T1 = 1, T2 = 2, T3 = 3.
+                global.player_rating += foe.tier;
                 if (foe.point_id >= 0) {
                     var campaign = instance_find(obj_campaign_controller, 0);
                     if (instance_exists(campaign)) campaign.point_kill(foe.point_id);
