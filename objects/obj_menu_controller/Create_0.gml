@@ -25,18 +25,20 @@ hover_mod_time = 0;
 menu_layout = function() {
     var gui_w = display_get_gui_width();
     var gui_h = display_get_gui_height();
-    var panel_w = min(384, gui_w * 0.3);
-    var bx = (panel_w - 280) / 2;
+    var k = ui_scale();
+    var panel_w = min(384 * k, gui_w * 0.3);
+    var bx = (panel_w - 280 * k) / 2;
     return {
+        k: k,
         panel_w: panel_w,
-        play:  {x: bx, y: 70,  w: 280, h: 60},
-        load:  {x: (panel_w - 62) / 2, y: 160, w: 62, h: 62},
-        settings: {x: bx, y: gui_h - 190, w: 280, h: 60},
-        exit:  {x: bx, y: gui_h - 110, w: 280, h: 60},
-        back:  {x: (panel_w - 45) / 2, y: gui_h - 80, w: 45, h: 45},
-        list_x: panel_w + 40,
-        list_w: gui_w - panel_w - 80,
-        list_y: 60
+        play:  {x: bx, y: 70 * k,  w: 280 * k, h: 60 * k},
+        load:  {x: (panel_w - 62 * k) / 2, y: 160 * k, w: 62 * k, h: 62 * k},
+        settings: {x: bx, y: gui_h - 190 * k, w: 280 * k, h: 60 * k},
+        exit:  {x: bx, y: gui_h - 110 * k, w: 280 * k, h: 60 * k},
+        back:  {x: (panel_w - 45 * k) / 2, y: gui_h - 80 * k, w: 45 * k, h: 45 * k},
+        list_x: panel_w + 40 * k,
+        list_w: gui_w - panel_w - 80 * k,
+        list_y: 60 * k
     };
 };
 
@@ -45,10 +47,11 @@ menu_layout = function() {
 game_menu_layout = function() {
     var gui_w = display_get_gui_width();
     var gui_h = display_get_gui_height();
-    var panel_w = min(384, gui_w * 0.3);
+    var k = ui_scale();
+    var panel_w = min(384 * k, gui_w * 0.3);
     var region_w = gui_w - panel_w;
-    var kx = 1; // spr_gamemenu is drawn at native size, no stretching
-    var ky = 1;
+    var kx = k; // весь макет — в масштабе от 1920x1080
+    var ky = k;
     var row_scale = kx; // mod row sprites are 890 wide
     var row_h = 110 * ky;
     var content_h = 110 * ky * 2 + 50 * ky;

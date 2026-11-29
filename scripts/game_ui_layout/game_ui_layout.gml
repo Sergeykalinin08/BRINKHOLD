@@ -1,3 +1,9 @@
+// Масштаб интерфейса: базовое разрешение 1920x1080. На меньших окнах
+// весь UI пропорционально уменьшается (k < 1), на 1920 — нативный размер.
+function ui_scale() {
+    return display_get_gui_width() / 1920;
+}
+
 // Макет игрового интерфейса. Все числа — из ui_layout_config()
 // (scripts/layout_config.gml): меняешь координаты только там.
 //
@@ -8,15 +14,17 @@ function game_ui_layout() {
     var gui_w = display_get_gui_width();
     var gui_h = display_get_gui_height();
     var cfg = ui_layout_config();
+    var k = ui_scale();
     // Правая нижняя колонка кнопок: день, тест (убить врагов), авто-линии, новые юниты.
     // Размер берём из спрайта кнопки дня (все кнопки одного размера).
-    var bw = sprite_get_width(spr_endday);
-    var bh = sprite_get_height(spr_endday);
-    var gap = cfg.right_btn_gap;
+    var bw = sprite_get_width(spr_endday) * k;
+    var bh = sprite_get_height(spr_endday) * k;
+    var gap = cfg.right_btn_gap * k;
     var total = bh * 4 + gap * 3;
-    var bx = gui_w - bw - cfg.right_btn_margin_x;
-    var by0 = gui_h - total - cfg.right_btn_margin_bottom;
+    var bx = gui_w - bw - cfg.right_btn_margin_x * k;
+    var by0 = gui_h - total - cfg.right_btn_margin_bottom * k;
     var lay = {};
+    lay.k = k;
     lay.day = {x: bx, y: by0, w: bw, h: bh};
     lay.test = {x: bx, y: by0 + (bh + gap), w: bw, h: bh};
     lay.auto = {x: bx, y: by0 + (bh + gap) * 2, w: bw, h: bh};
@@ -26,18 +34,18 @@ function game_ui_layout() {
     lay.col_y = by0;
     lay.col_w = bw;
     lay.col_h = total;
-    lay.column = {x: bx - 10, y: by0 - 10, w: bw + 20, h: total + 20};
+    lay.column = {x: bx - 10 * k, y: by0 - 10 * k, w: bw + 20 * k, h: total + 20 * k};
     // Ресурс-бар: левый верхний угол.
-    lay.bar = {x: 0, y: 0, w: sprite_get_width(spr_resource_bar), h: sprite_get_height(spr_resource_bar)};
+    lay.bar = {x: 0, y: 0, w: sprite_get_width(spr_resource_bar) * k, h: sprite_get_height(spr_resource_bar) * k};
     // Декоративная панель: правый верхний угол.
-    var dec_w = sprite_get_width(spr_panel_bg);
-    var dec_h = sprite_get_height(spr_panel_bg);
+    var dec_w = sprite_get_width(spr_panel_bg) * k;
+    var dec_h = sprite_get_height(spr_panel_bg) * k;
     lay.panel = {x: gui_w - dec_w, y: 0, w: dec_w, h: dec_h};
     // Ромбовые кнопки на панели: центры ромбов внутри spr_panel_bg — из конфига.
-    var rb = cfg.romb_size;
-    lay.menu = {x: lay.panel.x + cfg.romb_menu_x - rb / 2, y: lay.panel.y + cfg.romb_menu_y - rb / 2, w: rb, h: rb};
-    lay.save = {x: lay.panel.x + cfg.romb_save_x - rb / 2, y: lay.panel.y + cfg.romb_save_y - rb / 2, w: rb, h: rb};
-    lay.load = {x: lay.panel.x + cfg.romb_load_x - rb / 2, y: lay.panel.y + cfg.romb_load_y - rb / 2, w: rb, h: rb};
+    var rb = cfg.romb_size * k;
+    lay.menu = {x: lay.panel.x + cfg.romb_menu_x * k - rb / 2, y: lay.panel.y + cfg.romb_menu_y * k - rb / 2, w: rb, h: rb};
+    lay.save = {x: lay.panel.x + cfg.romb_save_x * k - rb / 2, y: lay.panel.y + cfg.romb_save_y * k - rb / 2, w: rb, h: rb};
+    lay.load = {x: lay.panel.x + cfg.romb_load_x * k - rb / 2, y: lay.panel.y + cfg.romb_load_y * k - rb / 2, w: rb, h: rb};
     return lay;
 }
 
@@ -48,7 +56,6 @@ function ui_in_rect(_r) {
     return mx >= _r.x && mx <= _r.x + _r.w && my >= _r.y && my <= _r.y + _r.h;
 }
 
-// Кнопка-прямоугольник с анимацией наведения как в главном меню (масштаб 1.06).
 function ui_draw_game_btn(_r, _color, _text) {
     var hovered = ui_in_rect(_r);
     var sc = hovered ? 1.06 : 1;
@@ -72,9 +79,11 @@ function ui_draw_game_btn(_r, _color, _text) {
 // _blend — оттенок неактивной кнопки (по умолчанию c_white).
 function ui_draw_sprite_btn(_spr, _r) {
     var _blend = argument_count > 2 ? argument[2] : c_white;
+    var k = ui_scale();
     var hovered = ui_in_rect(_r);
-    var sc = hovered ? 1.06 : 1;
-    var w = _r.w * sc, h = _r.h * sc;
+    var sc = (hovered ? 1.06 : 1) * k;
+    var w = sprite_get_width(_spr) * sc;
+    var h = sprite_get_height(_spr) * sc;
     var bx = _r.x + (_r.w - w) / 2;
     var by = _r.y + (_r.h - h) / 2;
     draw_sprite_ext(_spr, 0, bx, by, sc, sc, 0, _blend, 1);

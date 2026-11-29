@@ -22,13 +22,15 @@ return [
 // Сетка слотов под иконки 66x66; метрики — из ui_layout_config().
 function build_panel_metrics() {
     var cfg = ui_layout_config();
-    return {margin_x: cfg.build_margin_x, pitch: cfg.build_pitch, icon: cfg.build_icon};
+    var k = ui_scale();
+    return {margin_x: cfg.build_margin_x * k, pitch: cfg.build_pitch * k, icon: cfg.build_icon * k};
 }
 
 function build_panel_layout() {
     var gui_h = display_get_gui_height();
-    var w = sprite_get_width(spr_panelbuild);
-    var h = sprite_get_height(spr_panelbuild);
+    var k = ui_scale();
+    var w = sprite_get_width(spr_panelbuild) * k;
+    var h = sprite_get_height(spr_panelbuild) * k;
     var m = build_panel_metrics();
     var lay = {x: 0, y: gui_h - h, w: w, h: h, slots: []};
     var sy = lay.y + (h - m.icon) / 2;

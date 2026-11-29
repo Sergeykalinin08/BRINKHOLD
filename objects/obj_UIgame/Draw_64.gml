@@ -11,24 +11,25 @@ global.ui_menu_w = lay.menu.w;
 global.ui_menu_h = lay.menu.h;
 
 // === 3. МИНИ-МЕНЮ (Открывается по кнопке выше) ===
+var ui_k = ui_scale();
 if (global.mini_menu_open) {
-    var panel_w = 346;
-    var panel_h = 512;
+    var panel_w = 346 * ui_k;
+    var panel_h = 512 * ui_k;
     var panel_x = (display_get_gui_width() - panel_w) / 2;
     var panel_y = (display_get_gui_height() - panel_h) / 2;
 
     if (variable_global_exists("spr_menu_panel_bg") && global.spr_menu_panel_bg != noone && sprite_exists(global.spr_menu_panel_bg)) {
-        draw_sprite(global.spr_menu_panel_bg, 0, panel_x, panel_y);
+        draw_sprite_ext(global.spr_menu_panel_bg, 0, panel_x, panel_y, ui_k, ui_k, 0, c_white, 1);
     }
 
-    var btn_w = 220;
-    var btn_h = 50;
+    var btn_w = 220 * ui_k;
+    var btn_h = 50 * ui_k;
     var btn_x = panel_x + (panel_w - btn_w) / 2;
 
-    var btn_y1 = panel_y + 80;
-    var btn_y2 = panel_y + 180;
-    var btn_y3 = panel_y + 280;
-    var btn_y4 = panel_y + 380;
+    var btn_y1 = panel_y + 80 * ui_k;
+    var btn_y2 = panel_y + 180 * ui_k;
+    var btn_y3 = panel_y + 280 * ui_k;
+    var btn_y4 = panel_y + 380 * ui_k;
 
     // Анимация наведения как в главном меню: масштаб 1.06 вокруг центра.
     var draw_mm_btn = function(_spr, _bx, _by, _bw, _bh, _hovered) {
@@ -69,7 +70,7 @@ if (global.mini_menu_open) {
 }
 
 // === 4. ДЕКОРАТИВНАЯ ПАНЕЛЬ (правый верхний угол) ===
-draw_sprite(spr_panel_bg, 0, lay.panel.x, lay.panel.y);
+draw_sprite_ext(spr_panel_bg, 0, lay.panel.x, lay.panel.y, lay.k, lay.k, 0, c_white, 1);
 draw_set_color(c_white);
 // Ромбовые кнопки на панели: меню, сохранить, загрузить.
 ui_draw_sprite_btn(spr_menu_button, lay.menu);
@@ -120,7 +121,7 @@ if (!global.settings_open) {
 
     // Панель строительства: фон слева снизу + 12 иконок зданий.
     var panel = build_panel_layout();
-    draw_sprite(spr_panelbuild, 0, panel.x, panel.y);
+    draw_sprite_ext(spr_panelbuild, 0, panel.x, panel.y, ui_k, ui_k, 0, c_white, 1);
     var clock2 = instance_find(obj_day_controller, 0);
     var can_build_now = !(instance_exists(clock2) && clock2.phase != "day");
     for (var bi = 0; bi < array_length(build_catalog); bi++) {
@@ -133,7 +134,7 @@ if (!global.settings_open) {
         var bsc = bhov ? 1.06 : 1;
         var bdw = slot.w * bsc, bdh = slot.h * bsc;
         var bok = can_build_now && global.res_wood >= item[2] && global.res_stone >= item[3];
-        draw_sprite_ext(bspr, 0, slot.cx - bdw / 2, slot.cy - bdh / 2, bsc, bsc, 0, bok ? c_white : c_gray, 1);
+        draw_sprite_ext(bspr, 0, slot.cx - bdw / 2, slot.cy - bdh / 2, ui_k * bsc, ui_k * bsc, 0, bok ? c_white : c_gray, 1);
         if (build_selected == bi) {
             draw_set_color(c_yellow);
             draw_rectangle(slot.x - 3, slot.y - 3, slot.x + slot.w + 3, slot.y + slot.h + 3, true);
@@ -152,8 +153,8 @@ if (!global.settings_open) {
     if (hover_build >= 0 && hover_build_time >= 30) {
         var tip = build_catalog[hover_build];
         var tslot = panel.slots[hover_build];
-        var tip_w = 340;
-        var tip_h = 100;
+        var tip_w = 340 * ui_k;
+        var tip_h = 100 * ui_k;
         var tip_x = clamp(tslot.cx - tip_w / 2, 8, display_get_gui_width() - tip_w - 8);
         var tip_y = panel.y - tip_h - 10;
         draw_set_color(make_color_rgb(45, 35, 55));

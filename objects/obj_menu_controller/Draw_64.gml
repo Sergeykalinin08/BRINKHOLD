@@ -9,8 +9,9 @@ draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 
 var draw_btn = function(b, spr, hovered) {
-    var sc = hovered ? 1.06 : 1;
-    var w = b.w * sc, h = b.h * sc;
+    var sc = (hovered ? 1.06 : 1) * ui_scale();
+    var w = sprite_get_width(spr) * sc;
+    var h = sprite_get_height(spr) * sc;
     draw_sprite_ext(spr, 0, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, sc, sc, 0, c_white, 1);
 };
 var in_rect = function(b, px, py) {
@@ -27,7 +28,7 @@ if (global.current_screen == 0) {
     draw_btn(box.settings, spr_btn_settings, in_rect(box.settings, mx, my));
     draw_btn(box.exit, spr_btn_exit, in_rect(box.exit, mx, my));
     draw_set_color(c_yellow);
-    draw_text(box.panel_w / 2, gui_h - 240, menu_message);
+    draw_text(box.panel_w / 2, gui_h - 240 * ui_scale(), menu_message);
 } else if (global.current_screen == 1) {
     var lay = game_menu_layout();
     var num_spr = [spr_num_1, spr_num_2, spr_num_3, spr_num_4, spr_num_5];
@@ -44,7 +45,7 @@ if (global.current_screen == 0) {
     draw_btn(box.exit, spr_btn_exit, in_rect(box.exit, mx, my));
     draw_set_color(c_yellow);
     draw_text(lay.ox / 2, box.play.y - 18, menu_message);
-    draw_sprite(spr_gamemenu, 0, lay.ox, 0);
+    draw_sprite_ext(spr_gamemenu, 0, lay.ox, 0, lay.kx, lay.ky, 0, c_white, 1);
 
     // --- Сложность: на кружки спрайта накладываем номера активных уровней ---
     for (var i = 1; i <= 5; i++) {
@@ -94,7 +95,8 @@ if (global.current_screen == 0) {
         if (qy > lay.area_y && qy < lay.area_y + lay.area_h) {
             var qs = 25 * min(lay.kx, lay.ky);
             if (lvl > 0) {
-                draw_sprite(spr_modificationconfirm, 0, lay.ox + 47 - 28.5, qy - 28.5);
+                var qm = min(lay.kx, lay.ky);
+                draw_sprite_ext(spr_modificationconfirm, 0, lay.ox + (47 - 28.5) * lay.kx, qy - 28.5 * qm, qm, qm, 0, c_white, 1);
             }
         }
         // Кружки уровней
