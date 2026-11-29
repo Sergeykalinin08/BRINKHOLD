@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"game_ui_layout",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"game_ui_layout",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

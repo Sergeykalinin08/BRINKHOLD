@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"people_system",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"people_system",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"building_catalog",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"building_catalog",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

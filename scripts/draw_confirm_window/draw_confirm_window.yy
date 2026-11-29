@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"draw_confirm_window",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"draw_confirm_window",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"settings_screen",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"settings_screen",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

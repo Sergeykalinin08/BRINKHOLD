@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"campaign_map",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"campaign_map",
+  "parent":{
+    "name":"BRINKHOLD",
+    "path":"BRINKHOLD.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
