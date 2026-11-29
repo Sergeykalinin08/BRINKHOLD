@@ -130,7 +130,7 @@ if (!is_undefined(data)) {
     global.res_wood = 80 - global.difficulty * 10 + (variable_global_exists("mod_res_wood_bonus") ? global.mod_res_wood_bonus : 0);
     global.res_stone = 40 - global.difficulty * 5 + (variable_global_exists("mod_res_stone_bonus") ? global.mod_res_stone_bonus : 0);
     camera_set_view_pos(global.cam, global.start_x - camera_get_view_width(global.cam) / 2,
-        global.start_y + 19 * global.tile_height / 2 - camera_get_view_height(global.cam) / 2);
+        global.start_y + map_layout_config().lane_mid_sum * global.tile_height / 2 - camera_get_view_height(global.cam) / 2);
 }
 
 if (!is_undefined(data)) {

@@ -3,9 +3,11 @@ function day_rules(_difficulty) {
     return {safe:[5,4,3,2,1][d],base:[20,30,40,50,60][d],growth:[10,15,20,25,30][d],t2:5,t3:12};
 }
 // Линии лежат между двумя соседними локациями, а не принадлежат одной из них.
+// Граница линий (lane_mid_sum) — в layout_config: scripts/layout_config.gml.
 function day_line(_col,_row) {
-    if(_col-_row>=0)return _col+_row<19?0:1;
-    return _col+_row>=19?2:3;
+    var mid = map_layout_config().lane_mid_sum;
+    if(_col-_row>=0)return _col+_row<mid?0:1;
+    return _col+_row>=mid?2:3;
 }
 function day_neighbours(_line) { return [[0,3],[3,1],[1,2],[2,0]][_line]; }
 function day_enemy_cost(_tier) { return [10,30,80][_tier-1]; }

@@ -19,9 +19,10 @@ return [
 
 // --- Панель строительства ---
 // Фон spr_panelbuild закреплён слева снизу; поверх него рисуются иконки зданий.
-// Сетка слотов под иконки 66x66; при замене фона меняй метрики здесь.
+// Сетка слотов под иконки 66x66; метрики — из ui_layout_config().
 function build_panel_metrics() {
-    return {margin_x: 10, pitch: 78, icon: 66};
+    var cfg = ui_layout_config();
+    return {margin_x: cfg.build_margin_x, pitch: cfg.build_pitch, icon: cfg.build_icon};
 }
 
 function build_panel_layout() {

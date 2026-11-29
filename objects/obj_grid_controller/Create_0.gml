@@ -1,10 +1,12 @@
 /// Изометрическая сетка 20x20 — трава ровно на ромбах
 
 global.grid_size = 20;
-global.tile_width = 74;
-global.tile_height = 37;
-global.start_x = 1920;
-global.start_y = 1080;
+// Размер клеток и центр карты — из layout_config (scripts/layout_config.gml).
+var map_cfg = map_layout_config();
+global.tile_width = map_cfg.tile_w;
+global.tile_height = map_cfg.tile_h;
+global.start_x = map_cfg.origin_x;
+global.start_y = map_cfg.origin_y;
 
 // Глубина сортирует всю расширяемую карту, Z остаётся внутри диапазона камеры.
 layer_force_draw_depth(true, 0);

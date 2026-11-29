@@ -38,7 +38,7 @@ for(var i=0;i<array_length(layout);i++) {
     }
     var sum=centre[0]+centre[1]+52;
     var corner=campaign_corner(centre[0],centre[1]);
-    var distance=max(abs(centre[0]+centre[1]-19),abs(centre[0]-centre[1]));
+    var distance=max(abs(centre[0]+centre[1]-map_layout_config().lane_mid_sum),abs(centre[0]-centre[1]));
     var near=71-distance;
     var tier=kind==7?1:(kind==8?2:(kind==9?3:(near>=30?1:(near>=18?2:3))));
     array_push(points,{id:array_length(points),col:centre[0],row:centre[1],corner:corner,tier:tier,kind:kind,cleared:false,

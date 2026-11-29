@@ -78,6 +78,7 @@
     {"id":{"name":"day_system","path":"scripts/day_system/day_system.yy",},},
     {"id":{"name":"draw_confirm_window","path":"scripts/draw_confirm_window/draw_confirm_window.yy",},},
     {"id":{"name":"game_ui_layout","path":"scripts/game_ui_layout/game_ui_layout.yy",},},
+    {"id":{"name":"layout_config","path":"scripts/layout_config/layout_config.yy",},},
     {"id":{"name":"people_system","path":"scripts/people_system/people_system.yy",},},
     {"id":{"name":"settings_screen","path":"scripts/settings_screen/settings_screen.yy",},},
     {"id":{"name":"world_system","path":"scripts/world_system/world_system.yy",},},
