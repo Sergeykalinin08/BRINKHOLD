@@ -1,6 +1,9 @@
 // Глубина по подошве спрайта — житель всегда корректно сортируется с зданиями.
 var foot=y+(sprite_get_bbox_bottom(sprite_index)+1-sprite_get_yoffset(sprite_index))*image_yscale;
 depth=world_depth(foot);
+// Разворот модельки на 180°: движение влево — зеркалим спрайт.
+if(x!=prev_x) image_xscale=x<prev_x?-1:1;
+prev_x=x;
 if(!instance_exists(manager))exit;
 switch(state) {
 case "to_work":

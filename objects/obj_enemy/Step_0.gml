@@ -1,5 +1,8 @@
 var foot = y + (sprite_get_bbox_bottom(sprite_index) + 1 - sprite_get_yoffset(sprite_index)) * image_yscale;
 depth = world_depth(foot);
+// Разворот модельки на 180°: движение влево — зеркалим спрайт.
+if (x != prev_x) image_xscale = x < prev_x ? -1 : 1;
+prev_x = x;
 var dt = min(delta_time / 1000000, 0.1);
 attack_timer += dt;
 

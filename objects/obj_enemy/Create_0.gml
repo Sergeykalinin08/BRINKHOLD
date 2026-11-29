@@ -1,6 +1,7 @@
 // Враг-юнит: слайм или гриб. Вызывается после enemy_setup.
 faction = 0;
 tier = 1;
+prev_x = x;
 hp = 20;
 max_hp = 20;
 dmg = 6;

@@ -3,6 +3,7 @@ kind = "militia";
 line = -1;
 selected = false;
 order_line = -1;
+prev_x = x;
 state = "to_line";
 target_x = x;
 target_y = y;

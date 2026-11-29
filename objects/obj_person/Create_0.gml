@@ -1,6 +1,7 @@
 // Житель поселения: случайный внешний вид, перемещения только по центральной зоне.
 sprite_index=choose(spr_worker1,spr_worker2,spr_worker3);
 image_speed=0;
+prev_x=x;
 manager=instance_find(obj_people_controller,0);
 state="wander";
 workplace=noone;
