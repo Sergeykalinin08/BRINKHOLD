@@ -75,6 +75,20 @@ draw_set_color(c_white);
 // Ромбовые кнопки на панели: меню, сохранить, загрузить.
 ui_draw_sprite_btn(spr_menu_button, lay.menu);
 
+// === СЧЁТЧИК РЕЙТИНГА (кубки за убийства) — цифры spr_0..spr_9 ===
+// В слоте на панели, слева от кнопки меню.
+var rating = variable_global_exists("player_rating") ? global.player_rating : 0;
+var rating_str = string(rating);
+var digit_w = sprite_get_width(spr_0) * lay.k;
+var digit_h = sprite_get_height(spr_0) * lay.k;
+var rating_x = lay.rating.cx - string_length(rating_str) * digit_w / 2;
+var rating_y = lay.rating.cy - digit_h / 2;
+for (var ri = 1; ri <= string_length(rating_str); ri++) {
+    var digit = real(string_char_at(rating_str, ri));
+    draw_sprite_ext(asset_get_index("spr_" + string(digit)), 0,
+        rating_x + (ri - 1) * digit_w, rating_y, lay.k, lay.k, 0, c_white, 1);
+}
+
 // Текстовая информация: под ресурс-баром слева вверху.
 var info_x = 20;
 var info_y = lay.bar.h + 34;

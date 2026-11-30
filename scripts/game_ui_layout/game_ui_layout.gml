@@ -46,6 +46,8 @@ function game_ui_layout() {
     lay.menu = {x: lay.panel.x + cfg.romb_menu_x * k - rb / 2, y: lay.panel.y + cfg.romb_menu_y * k - rb / 2, w: rb, h: rb};
     lay.save = {x: lay.panel.x + cfg.romb_save_x * k - rb / 2, y: lay.panel.y + cfg.romb_save_y * k - rb / 2, w: rb, h: rb};
     lay.load = {x: lay.panel.x + cfg.romb_load_x * k - rb / 2, y: lay.panel.y + cfg.romb_load_y * k - rb / 2, w: rb, h: rb};
+    // Слот счётчика рейтинга на панели (центр слота, масштаб k).
+    lay.rating = {cx: lay.panel.x + cfg.rating_slot_x * k, cy: lay.panel.y + cfg.rating_slot_y * k};
     return lay;
 }
 

@@ -33,7 +33,7 @@ credit_material=function(_key,_amount) {
  variable_global_set(_key,current+received);return received;
 };
 daily_production=function() {
- global.population=round((global.population+0.4*building_count(obj_home_t1))*100)/100;
+ global.population=round((global.population+1*building_count(obj_home_t1))*100)/100;
  credit_material("res_gold",2*building_count(obj_mansion_t1));
  for(var i=0;i<staffed_count(obj_forge_t1);i++)if(global.res_iron_ore>=4 && material_capacity()-global.res_iron>=2) {
   global.res_iron_ore-=4;credit_material("res_iron",2);
@@ -44,14 +44,15 @@ daily_production=function() {
  // Лесопилка и шахта приносят ресурсы только при работающем жителе.
  credit_material("res_wood",20*staffed_count(obj_lumber_t1));
  credit_material("res_stone",15*staffed_count(obj_mine_t1));
- // Обучение защитников поселения. Казармы: 0.5-1 мечник, особняк: 0.2-0.4 ополченца —
- // оба расходуют только военнообязанных (30% баланса). Лучница: 0.5-0.8 лучника за жителя и хлеб.
- for(var i=0;i<array_length(session.buildings);i++) {
-  var b=session.buildings[i];if(!instance_exists(b))continue;
-  var wref=variable_instance_exists(b,"worker")?b.worker:noone;
-  var staffed=instance_exists(wref);
-  var acc=variable_instance_exists(b,"train_acc")?b.train_acc:0;
-  if(b.object_index==obj_barracks_t1 && staffed)acc+=0.5+irandom(50)/100;
+  // Обучение защитников поселения. Казармы: 1-2 мечника за 1 жителя,
+  // особняк: 0.2-0.4 ополченца — оба расходуют только военнообязанных (30% баланса).
+  // Лучница: 0.5-0.8 лучника за жителя и хлеб.
+  for(var i=0;i<array_length(session.buildings);i++) {
+   var b=session.buildings[i];if(!instance_exists(b))continue;
+   var wref=variable_instance_exists(b,"worker")?b.worker:noone;
+   var staffed=instance_exists(wref);
+   var acc=variable_instance_exists(b,"train_acc")?b.train_acc:0;
+   if(b.object_index==obj_barracks_t1 && staffed)acc+=1+irandom(1);
   else if(b.object_index==obj_mansion_t1)acc+=0.2+irandom(20)/100;
   else if(b.object_index==obj_tower_t1 && staffed)acc+=0.5+irandom(30)/100;
   else continue;

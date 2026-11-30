@@ -23,11 +23,12 @@ draw_sprite_ext(bar_sprite, 0, bar_x, bar_y, k, k, 0, c_white, 1);
 
 var cell_width = bar_w / total_res;
 var cell_height = bar_h;
-var orange_rect_w = 22 * k;
+// Оранжевое окно количества в арте ячейки (интерьер рамки справа от иконки).
+var orange_rect_w = 28 * k;
 var orange_rect_h = 14 * k;
-var orange_offset_x = 28 * k;
-var orange_offset_y = 4 * k;
-var icon_offset_x = 20 * k;
+var orange_offset_x = 52 * k;
+var orange_offset_y = 5 * k;
+var icon_offset_x = 6 * k;
 var icon_offset_y = 8 * k;
 
 for (var i = 0; i < total_res; i++) {
@@ -44,16 +45,21 @@ for (var i = 0; i < total_res; i++) {
     }
     
     var amount = variable_global_get(res_var_name);
+    // Количество — спрайты-цифры spr_0res..spr_9res (нативный размер),
+    // по центру оранжевого окна справа от иконки.
+    var amount_text = string(amount);
+    var dw = sprite_get_width(spr_0res) * k;
+    var dh = sprite_get_height(spr_0res) * k;
     var orange_x = cell_x + orange_offset_x;
     var orange_y = cell_y + orange_offset_y;
-    var amount_text = string(amount);
-    var text_w = string_width(amount_text);
-    var text_h = string_height(amount_text);
-    var text_x = orange_x + (orange_rect_w - text_w) / 2;
-    var text_y = orange_y + (orange_rect_h - text_h) / 2;
-    
-    draw_set_color(c_black);
-    draw_text(text_x, text_y, amount_text);
+    var digits_w = string_length(amount_text) * dw;
+    var digits_x = orange_x + (orange_rect_w - digits_w) / 2;
+    var digits_y = orange_y + (orange_rect_h - dh) / 2;
+    for (var di = 1; di <= string_length(amount_text); di++) {
+        var dchar = string_char_at(amount_text, di);
+        draw_sprite_ext(asset_get_index("spr_" + dchar + "res"), 0,
+            digits_x + (di - 1) * dw, digits_y, k, k, 0, c_white, 1);
+    }
     
     if (gui_mx >= cell_x && gui_mx <= cell_x + cell_width &&
         gui_my >= cell_y && gui_my <= cell_y + cell_height) {
@@ -63,19 +69,5 @@ for (var i = 0; i < total_res; i++) {
     }
 }
 draw_set_color(c_white);
-
-// === РЕЙТИНГ ИГРОКА (за убийства) — спрайты-цифры spr_0..spr_9 ===
-// Прижато к правому краю бара ресурсов.
-var rating = variable_global_exists("player_rating") ? global.player_rating : 0;
-var rating_str = string(rating);
-var digit_w = sprite_get_width(spr_0) * k;
-var digit_h = sprite_get_height(spr_0) * k;
-var rating_x = bar_x + bar_w - 10 * k - string_length(rating_str) * digit_w;
-var rating_y = bar_y + (bar_h - digit_h) / 2;
-for (var ri = 1; ri <= string_length(rating_str); ri++) {
-    var digit = real(string_char_at(rating_str, ri));
-    draw_sprite_ext(asset_get_index("spr_" + string(digit)), 0,
-        rating_x + (ri - 1) * digit_w, rating_y, k, k, 0, c_white, 1);
-}
 
 draw_set_font(resource_font);
