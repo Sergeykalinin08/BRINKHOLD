@@ -32,7 +32,7 @@ menu_layout = function() {
         k: k,
         panel_w: panel_w,
         play:  {x: bx, y: 70 * k,  w: 280 * k, h: 60 * k},
-        load:  {x: (panel_w - 62 * k) / 2, y: 160 * k, w: 62 * k, h: 62 * k},
+        load:  {x: (panel_w - 312 * k) / 2, y: 160 * k, w: 312 * k, h: 60 * k},
         settings: {x: bx, y: gui_h - 190 * k, w: 280 * k, h: 60 * k},
         exit:  {x: bx, y: gui_h - 110 * k, w: 280 * k, h: 60 * k},
         back:  {x: (panel_w - 45 * k) / 2, y: gui_h - 80 * k, w: 45 * k, h: 45 * k},
@@ -95,7 +95,8 @@ mod_row_rect = function(L, mkind) {
         visible: ry + L.row_h > L.area_y && ry < L.area_y + L.area_h};
 };
 
-// Level circles inside a modification row (positions from the row sprites)
+// Level circles inside a modification row (positions из арта строки:
+// центры кругов в спрайте 890x110 — x 167 + n*86, радиус 30).
 mod_lvl_circle = function(rw, n, L) {
-    return {x: L.ox + (145 + n * 87) * L.kx, y: rw.y + rw.h / 2, r: 20 * min(L.kx, L.ky)};
+    return {x: L.ox + (167 + n * 86) * L.kx, y: rw.y + rw.h / 2, r: 30 * min(L.kx, L.ky)};
 };

@@ -96,7 +96,7 @@ if (global.current_screen == 0) {
             var qs = 25 * min(lay.kx, lay.ky);
             if (lvl > 0) {
                 var qm = min(lay.kx, lay.ky);
-                draw_sprite_ext(spr_modificationconfirm, 0, lay.ox + (47 - 28.5) * lay.kx, qy - 28.5 * qm, qm, qm, 0, c_white, 1);
+                draw_sprite_ext(spr_modificationconfirm, 0, lay.ox + (43 - 28.5) * lay.kx, qy - 28.5 * qm, qm, qm, 0, c_white, 1);
             }
         }
         // Кружки уровней

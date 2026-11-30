@@ -51,9 +51,9 @@ if (global.current_screen == 0) {
         var row = mod_row_rect(lay, k);
         if (!row.visible) continue;
         var lvl = k == 1 ? global.mod_res_level : global.mod_enemy_level;
-        // Квадрат слева: включает/выключает выбранный уровень
-        var qc = lay.ox + 47 * lay.kx;
-        var qs = 28 * min(lay.kx, lay.ky);
+        // Квадрат слева: включает/выключает выбранный уровень (центр квадрата в арте — x 43).
+        var qc = lay.ox + 43 * lay.kx;
+        var qs = 28.5 * min(lay.kx, lay.ky);
         if (mx >= qc - qs && mx <= qc + qs && my >= row.y + row.h / 2 - qs && my <= row.y + row.h / 2 + qs) {
             if (lvl > 0) {
                 if (k == 1) global.mod_res_level = 0; else global.mod_enemy_level = 0;
