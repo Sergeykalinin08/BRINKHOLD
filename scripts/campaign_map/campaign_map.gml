@@ -15,6 +15,33 @@ function campaign_corner(_col,_row) {
     if(abs(sum)>=abs(side))return sum<0?0:1;
     return side<0?2:3;
 }
+// Какой стене (линии) принадлежит полоса зоны 10. Точный способ: найти соснюю
+// клетку за границей — она принадлежит соседней локации, и линия — та, что
+// лежит между этой парой. Фолбэк — по знакам границ, если соседа нет.
+function campaign_wall_line(_col,_row,_corner) {
+    var grid=instance_find(obj_grid_controller,0);
+    if(instance_exists(grid)) {
+        var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+        for(var d=0;d<4;d++) {
+            var nc=_col+dirs[d][0];var nr=_row+dirs[d][1];
+            var key=world_key(nc,nr);
+            if(!variable_struct_exists(grid.zone_map,key))continue;
+            var neighbour=campaign_corner(nc,nr);
+            if(neighbour==_corner)continue;
+            for(var l=0;l<4;l++) {
+                var pair=day_neighbours(l);
+                if((pair[0]==_corner && pair[1]==neighbour) || (pair[1]==_corner && pair[0]==neighbour))return l;
+            }
+        }
+    }
+    var mid=map_layout_config().lane_mid_sum;
+    var sum=_col+_row-mid;
+    var side=_col-_row;
+    if(_corner==0)return side>=0?0:3;
+    if(_corner==1)return side>=0?1:2;
+    if(_corner==2)return sum>=0?2:3;
+    return sum>=0?1:0;
+}
 function campaign_layout() {
     var original=campaign_original_layout();var result=[];var indices={};
     var mid=map_layout_config().lane_mid_sum;
@@ -43,7 +70,17 @@ function campaign_validate(_data) {
         var c=_data.corners[i];
         if(!world_integer(c.faction,0,2) || !world_integer(c.level,1,3) || !is_bool(c.complete) || !is_real(c.timer) || c.timer<0 || c.timer>120)return false;
     }
-    if(_data.corners[0].faction==_data.corners[1].faction)return false;
+    if(_data.corners[0].faction==_data.corners[1].faction && !variable_struct_exists(_data,"active_lines"))return false;
+    // Активные линии (если записаны): 1..4 различных значения 0..3.
+    if(variable_struct_exists(_data,"active_lines")) {
+        if(!is_array(_data.active_lines) || array_length(_data.active_lines)<1 || array_length(_data.active_lines)>4)return false;
+        var seen_lines={};
+        for(var i=0;i<array_length(_data.active_lines);i++) {
+            if(!world_integer(_data.active_lines[i],0,3))return false;
+            if(variable_struct_exists(seen_lines,string(_data.active_lines[i])))return false;
+            variable_struct_set(seen_lines,string(_data.active_lines[i]),true);
+        }
+    }
     for(var i=0;i<array_length(_data.cleared);i++)if(!is_bool(_data.cleared[i]))return false;
     if(!is_array(_data.deployed) || array_length(_data.deployed)>1000 || !is_array(_data.waves) || array_length(_data.waves)>64)return false;
     var layout=campaign_layout();var zones={};

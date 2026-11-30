@@ -4,11 +4,45 @@ corners=[]; points=[]; deployed=[]; waves=[];
 reserve=30;archers=0;deploy_kind="militia"; artifacts=0; special=0; battle=undefined;
 selected=-1; deploy_mode=false; autosave=0;
 randomise();
-var first=irandom(2);
-array_push(corners,{faction:first,level:1,complete:false,timer:35});
-array_push(corners,{faction:(first+1+irandom(1)) mod 3,level:1,complete:false,timer:50});
-array_push(corners,{faction:3-first-corners[1].faction,level:1,complete:false,timer:65});
-array_push(corners,{faction:first,level:1,complete:false,timer:80});
+// Стороны атаки. Сложность даёт количество (1,1,2,3,4), модификация «Карта»
+// важнее: её уровень (1..4) задаёт число сторон, выбранных наугад.
+var side_count = day_side_count(global.difficulty);
+if (variable_global_exists("mod_map_level") && global.mod_map_level >= 1) side_count = global.mod_map_level;
+var pool = [0, 1, 2, 3];
+for (var i = 0; i < 16; i++) { var a = irandom(3); var b = irandom(3); var t = pool[a]; pool[a] = pool[b]; pool[b] = t; }
+global.active_lines = array_create(side_count, 0);
+for (var i = 0; i < side_count; i++) global.active_lines[i] = pool[i];
+array_sort(global.active_lines, true);
+// Линия — граница пары соседних локаций. Если линии нет в игре, обе соседние
+// локации должны быть одного биома: объединяем пары по неактивным линиям.
+var parent = [0, 1, 2, 3];
+for (var l = 0; l < 4; l++) {
+    if (day_line_active(l)) continue;
+    var pair = day_neighbours(l);
+    var pa = parent[pair[0]]; var pb = parent[pair[1]];
+    for (var c = 0; c < 4; c++) if (parent[c] == pb) parent[c] = pa;
+}
+var group_faction = [-1, -1, -1, -1];
+// Группы по порядку первого появления: стараемся дать каждой новой группе ещё
+// не использованный биом — как раньше, на карте всегда присутствуют все биомы,
+// сколько групп позволяет (объединённые закрытыми линиями локации — одна группа).
+var order = [];
+for (var c = 0; c < 4; c++) {
+    var has = false;
+    for (var j = 0; j < array_length(order); j++) if (order[j] == parent[c]) has = true;
+    if (!has) array_push(order, parent[c]);
+}
+var used = {};
+for (var i = 0; i < array_length(order); i++) {
+    var unused = [];
+    for (var f = 0; f < 3; f++) if (!variable_struct_exists(used, string(f))) array_push(unused, f);
+    var pick = array_length(unused) > 0 ? unused[irandom(array_length(unused) - 1)] : irandom(2);
+    group_faction[order[i]] = pick;
+    variable_struct_set(used, string(pick), true);
+}
+for (var c = 0; c < 4; c++) {
+    array_push(corners, {faction: group_faction[parent[c]], level: 1, complete: false, timer: 35 + c * 15});
+}
 var layout=campaign_layout();
 // Каждый связный цветной участок схемы — одна точка, а не десятки кнопок.
 var visited={};
@@ -70,6 +104,7 @@ deploy = function(_col,_row) {
     if(!grid.is_open(_col,_row) || variable_struct_get(grid.cell_map,world_key(_col,_row)).zone!=2) {
         session.notify_status("Войска можно размещать только в голубой зоне");return false;
     }
+    if(!day_line_active(day_line(_col,_row))){session.notify_status("Эта линия недоступна в текущей игре");return false;}
     var balance=deploy_kind=="archer"?archers:reserve;var amount=min(5,floor(balance));
     if(amount<1){session.notify_status("В резерве нет целого бойца выбранного типа");return false;}
     var hp_per=deploy_kind=="archer"?7:10;
@@ -130,11 +165,14 @@ point_group=function(_p) {
     }
     return {units:members,total:total,reward:reward};
 };
-// Линии, на которых выйдут враги точки: сначала соседние линии с запланированной атакой,
-// иначе — живая соседняя линия (ставится значок врагов).
+// Линии врагов точки: сначала соседние активные линии с запланированной атакой,
+// иначе — ближайшая активная живая линия (значок врагов переносится туда).
 point_lines=function(_p) {
     var clock=instance_find(obj_day_controller,0);
     var lines=corner_lines(_p.corner);
+    var active=[];
+    for(var i=0;i<array_length(lines);i++)if(day_line_active(lines[i]))array_push(active,lines[i]);
+    lines=active;
     var with_plan=[];
     for(var i=0;i<array_length(lines);i++) {
         var l=lines[i];var found=false;
@@ -145,7 +183,13 @@ point_lines=function(_p) {
     var alive=[];
     for(var i=0;i<array_length(lines);i++)if(!instance_exists(clock)||clock.line_alive(lines[i]))array_push(alive,lines[i]);
     if(array_length(alive)>0)return [alive[0]];
-    return [lines[0]];
+    // У локации нет своих активных линий: враги переносятся на ближайшую активную.
+    var any_lines=day_active_lines();
+    for(var i=0;i<array_length(any_lines);i++) {
+        if(instance_exists(clock) && !is_undefined(clock.line_route(any_lines[i])))return [any_lines[i]];
+    }
+    if(array_length(any_lines)>0)return [any_lines[0]];
+    return [0];
 };
 // Взять точку: её враги выйдут этой ночью, награда — утром за убийства.
 point_take=function(_id) {
@@ -283,7 +327,7 @@ auto_deploy = function() {
     var blues=[[],[],[],[]];
     for(var i=0;i<array_length(grid.opened_cells);i++) {
         var c=grid.opened_cells[i];
-        if(c.zone==2)array_push(blues[day_line(c.col,c.row)],[c.col,c.row]);
+        if(c.zone==2 && day_line_active(day_line(c.col,c.row)))array_push(blues[day_line(c.col,c.row)],[c.col,c.row]);
     }
     for(var k=0;k<2;k++) {
         var kind=k==0?"militia":"archer";
@@ -318,7 +362,8 @@ auto_deploy = function() {
 snapshot = function() {
     return {corners:corners,cleared:array_map(points,function(_p){return _p.cleared;}),
         taken:array_map(points,function(_p){return _p.taken;}),deployed:deployed,
-        reserve:reserve,archers:archers,artifacts:artifacts,special:special,battle:is_undefined(battle)?{target:-1,troops:0,time:0,enemy:0}:battle,waves:waves};
+        reserve:reserve,archers:archers,artifacts:artifacts,special:special,battle:is_undefined(battle)?{target:-1,troops:0,time:0,enemy:0}:battle,waves:waves,
+        active_lines:day_active_lines()};
 };
 handle_click = function() {
     if(global.settings_open || global.mini_menu_open)return false;
@@ -350,6 +395,7 @@ if(!is_undefined(saved)) {
     deployed=saved.deployed;
     for(var i=0;i<array_length(deployed);i++){if(!variable_struct_exists(deployed[i],"kind"))deployed[i].kind="militia";if(!variable_struct_exists(deployed[i],"hp"))deployed[i].hp=deployed[i].count*day_unit_health(deployed[i]);}reserve=saved.reserve;archers=variable_struct_exists(saved,"archers")?saved.archers:0;artifacts=saved.artifacts;special=saved.special;
     battle=undefined;waves=saved.waves;
+    if(variable_struct_exists(saved,"active_lines") && is_array(saved.active_lines) && array_length(saved.active_lines)>0)global.active_lines=saved.active_lines;
     for(var i=0;i<array_length(saved.cleared);i++) points[i].cleared=saved.cleared[i];
     if(variable_struct_exists(saved,"taken"))for(var i=0;i<array_length(saved.taken);i++) points[i].taken=saved.taken[i];
     if(array_length(saved.corners)==2) {
@@ -373,6 +419,7 @@ for(var i=0;i<array_length(layout);i++) {
         var px=global.start_x+(c[0]-c[1])*global.tile_width/2;var py=global.start_y+(c[0]+c[1])*global.tile_height/2;
         var detail=instance_create_depth(px,py,world_depth(py+global.tile_height/2),obj_map_detail);
         detail.zone=zone;detail.corner=campaign_corner(c[0],c[1]);detail.point_id=-1;
+        detail.grid_x=c[0];detail.grid_y=c[1];
         if(zone==0)cell.decor=detail;
     }
 }

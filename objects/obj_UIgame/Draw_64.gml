@@ -223,6 +223,7 @@ if (!global.settings_open && !global.mini_menu_open) {
             for (var i = 0; i < array_length(grid.opened_cells); i++) {
                 var c = grid.opened_cells[i];
                 if (c.zone != 2 && c.zone != 3) continue;
+                if (!day_line_active(day_line(c.col, c.row))) continue;
                 var p = people_cell_point(c.col, c.row);
                 var gx = (p[0] - cx) * kx;
                 var gy = (p[1] - cy) * ky;

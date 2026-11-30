@@ -61,7 +61,7 @@ function unit_rest_cells(_line) {
     if (array_length(cells) == 0) cells = unit_line_cells(_line);
     return cells;
 }
-// Линия по мировой точке: -1 если точка вне зон войск.
+// Линия по мировой точке: -1 если точка вне зон войск или линия недоступна в этой игре.
 function unit_line_at(_x, _y) {    var grid = instance_find(obj_grid_controller, 0);
     if (!instance_exists(grid)) return -1;
     var cr = unit_cell_at(_x, _y);
@@ -69,18 +69,21 @@ function unit_line_at(_x, _y) {    var grid = instance_find(obj_grid_controller,
     if (!variable_struct_exists(grid.cell_map, key)) return -1;
     var cell = variable_struct_get(grid.cell_map, key);
     if (cell.zone != 2 && cell.zone != 3) return -1;
-    return day_line(cell.col, cell.row);
+    var line = day_line(cell.col, cell.row);
+    if (!day_line_active(line)) return -1;
+    return line;
 }
 // Линии, по которым ещё идут враги (хотя бы одна соседняя локация не завершена).
+// Неактивные в этой игре линии не возвращаются.
 function unit_alive_lines() {
     var result = [];
     var campaign = instance_find(obj_campaign_controller, 0);
-    if (!instance_exists(campaign)) return [0, 1, 2, 3];
     for (var i = 0; i < 4; i++) {
+        if (!day_line_active(i)) continue;
         var pair = day_neighbours(i);
-        if (!campaign.corners[pair[0]].complete || !campaign.corners[pair[1]].complete) array_push(result, i);
+        if (!instance_exists(campaign) || !campaign.corners[pair[0]].complete || !campaign.corners[pair[1]].complete) array_push(result, i);
     }
-    if (array_length(result) == 0) result = [0, 1, 2, 3];
+    if (array_length(result) == 0) result = day_active_lines();
     return result;
 }
 // Цель маршрута врагов — подножие ратуши.

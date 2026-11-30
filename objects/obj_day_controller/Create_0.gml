@@ -118,7 +118,7 @@ prepare_plan=function(_grant) {
     if(number<=rules.safe)return;
     if(_grant)bank=min(20000,bank+rules.base+(number-rules.safe-1)*rules.growth);
     var lanes=[];
-    for(var i=0;i<4;i++)if(line_alive(i) && !is_undefined(line_route(i)))array_push(lanes,i);
+    for(var i=0;i<4;i++)if(day_line_active(i) && line_alive(i) && !is_undefined(line_route(i)))array_push(lanes,i);
     var units=floor(bank/10);
     if(units<1 || array_length(lanes)==0)return;
     var packs=1;

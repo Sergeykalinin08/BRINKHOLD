@@ -30,10 +30,11 @@ if (new_hover == hover_diff) {
 
 // Наведение на кружки уровней модификаций
 var new_kind = 0, new_lvl = 0;
-for (var k = 1; k <= 2; k++) {
+for (var k = 1; k <= 3; k++) {
     var row = mod_row_rect(lay, k);
     if (!row.visible) continue;
-    for (var i = 1; i <= 5; i++) {
+    var n_circles = mod_row_circles(k);
+    for (var i = 1; i <= n_circles; i++) {
         var c = mod_lvl_circle(row, i - 1, lay);
         if (point_distance(mx, my, c.x, c.y) <= c.r + 6) { new_kind = k; new_lvl = i; }
     }

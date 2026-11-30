@@ -78,29 +78,29 @@ if (global.current_screen == 0) {
     }
 
     // --- Модификации ---
-    for (var k = 1; k <= 2; k++) {
+    for (var k = 1; k <= 3; k++) {
         var row = mod_row_rect(lay, k);
         if (!row.visible) continue;
-        var lvl = k == 1 ? global.mod_res_level : global.mod_enemy_level;
+        var lvl = mod_row_level(k);
+        var n_circles = mod_row_circles(k);
         // Спрайт-строка обрезается областью прокрутки
         var top = max(row.y, lay.area_y);
         var bottom = min(row.y + row.h, lay.area_y + lay.area_h);
         if (bottom > top) {
-            draw_sprite_part_ext(k == 1 ? spr_modificresurs : spr_modificenemy, 0,
+            draw_sprite_part_ext(mod_row_sprite(k), 0,
                 0, (top - row.y) / lay.ky, 890, (bottom - top) / lay.ky,
                 row.x, top, lay.row_scale, lay.ky, c_white, 1);
         }
         // Квадрат выбора
         var qy = row.y + row.h / 2;
         if (qy > lay.area_y && qy < lay.area_y + lay.area_h) {
-            var qs = 25 * min(lay.kx, lay.ky);
             if (lvl > 0) {
                 var qm = min(lay.kx, lay.ky);
                 draw_sprite_ext(spr_modificationconfirm, 0, lay.ox + (43 - 28.5) * lay.kx, qy - 28.5 * qm, qm, qm, 0, c_white, 1);
             }
         }
         // Кружки уровней
-        for (var i = 1; i <= 5; i++) {
+        for (var i = 1; i <= n_circles; i++) {
             var c = mod_lvl_circle(row, i - 1, lay);
             if (c.y < lay.area_y - c.r || c.y > lay.area_y + lay.area_h + c.r) continue;
             var on = i <= lvl;
@@ -117,16 +117,18 @@ if (global.current_screen == 0) {
         }
         // Подсказка после 1 секунды наведения
         if (hover_mod_kind == k && hover_mod_time >= 60) {
-            var info = k == 1
-                ? "+" + string(mod_res_wood[hover_mod_lvl]) + " дерева, +" + string(mod_res_stone[hover_mod_lvl]) + " камня в начале"
-                : "+" + string(mod_enemy_points[hover_mod_lvl]) + " поинтов спавна врагов";
+            var info;
+            if (k == 1) info = "+" + string(mod_res_wood[hover_mod_lvl]) + " дерева, +" + string(mod_res_stone[hover_mod_lvl]) + " камня в начале";
+            else if (k == 2) info = "+" + string(mod_enemy_points[hover_mod_lvl]) + " поинтов спавна врагов";
+            else info = hover_mod_lvl == 1 ? "1 сторона атаки, выбранная наугад"
+                : string(hover_mod_lvl) + " сторон" + (hover_mod_lvl == 2 ? "ы" : "") + " атаки";
             var tx2 = clamp(mx + 20, 10, gui_w - 300);
             var ty2 = clamp(my + 20, 10, gui_h - 70);
             draw_set_color(make_color_rgb(45, 35, 55));
             draw_rectangle(tx2, ty2, tx2 + 290, ty2 + 44, false);
             draw_set_color(make_color_rgb(230, 200, 170));
             draw_rectangle(tx2, ty2, tx2 + 290, ty2 + 44, true);
-            draw_text(tx2 + 145, ty2 + 22, (k == 1 ? "Ресурсы " : "Враги ") + string(hover_mod_lvl) + ": " + info);
+            draw_text(tx2 + 145, ty2 + 22, (k == 1 ? "Ресурсы " : (k == 2 ? "Враги " : "Карта ")) + string(hover_mod_lvl) + ": " + info);
         }
     }
 
@@ -142,11 +144,13 @@ if (global.current_screen == 0) {
 
     // --- Панель информации ---
     draw_set_halign(fa_left);
+    var side_count = global.mod_map_level >= 1 ? global.mod_map_level : day_side_count(global.difficulty);
     var lines = [
         "Сложность: " + string(global.difficulty),
         "Дней без атак: " + string(rules.safe),
         "Дерево: " + string(wood_total),
-        "Камень: " + string(stone_total)
+        "Камень: " + string(stone_total),
+        "Сторон атаки: " + (global.mod_map_level == 1 ? "1 (наугад)" : string(side_count)) + (global.mod_map_level >= 1 ? " (карта)" : "")
     ];
     if (global.mod_res_level > 0)
         array_push(lines, "Мод. ресурсы " + string(global.mod_res_level) + ": +" + string(mod_res_wood[global.mod_res_level]) + " дерева, +" + string(mod_res_stone[global.mod_res_level]) + " камня");

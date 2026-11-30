@@ -64,3 +64,15 @@ function day_validate(_data) {
 
 function day_unit_health(_unit){return variable_struct_exists(_unit,"kind") && _unit.kind=="archer"?7:10;}
 function day_unit_attack(_unit){return variable_struct_exists(_unit,"kind") && _unit.kind=="archer"?7:4;}
+// Сколько сторон атаки даёт сложность: 1->2, 2->2, 3->3, 4->3, 5->4.
+function day_side_count(_difficulty) { return [2,2,3,3,4][clamp(_difficulty,1,5)-1]; }
+// Линии, доступные в текущей игре. До старта кампании (меню, старые сейвы) — все.
+function day_active_lines() {
+    if (!variable_global_exists("active_lines") || !is_array(global.active_lines) || array_length(global.active_lines)==0) return [0,1,2,3];
+    return global.active_lines;
+}
+function day_line_active(_line) {
+    var lines = day_active_lines();
+    for (var i = 0; i < array_length(lines); i++) if (lines[i] == _line) return true;
+    return false;
+}

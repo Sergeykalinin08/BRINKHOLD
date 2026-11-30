@@ -2,6 +2,7 @@ global.current_screen = 0;
 global.difficulty = 1;
 global.mod_res_level = 0;
 global.mod_enemy_level = 0;
+global.mod_map_level = 0;
 menu_message = "";
 // Настройки: значения по умолчанию и применение к окну/звуку.
 settings_init();
@@ -54,7 +55,7 @@ game_menu_layout = function() {
     var ky = k;
     var row_scale = kx; // mod row sprites are 890 wide
     var row_h = 110 * ky;
-    var content_h = 110 * ky * 2 + 50 * ky;
+    var content_h = 110 * ky * 3 + 50 * ky;
     var area_y = 330 * ky;
     var area_h = 640 * ky;
     return {
@@ -88,11 +89,27 @@ game_menu_layout = function() {
     };
 };
 
-// Position of a modification row: mkind 1 = resources, 2 = enemies (with scroll)
+// Position of a modification row: mkind 1 = resources, 2 = enemies, 3 = map (with scroll)
 mod_row_rect = function(L, mkind) {
     var ry = L.row_y0 + (mkind - 1) * L.row_step - mod_scroll;
     return {x: L.ox, y: ry, w: L.left_w - 40, h: L.row_h,
         visible: ry + L.row_h > L.area_y && ry < L.area_y + L.area_h};
+};
+
+// Число кружков уровня у модификации: у карты (3) — 4, у остальных — 5.
+mod_row_circles = function(_kind) { return _kind == 3 ? 4 : 5; };
+// Спрайт строки модификации.
+mod_row_sprite = function(_kind) {
+    return _kind == 1 ? spr_modificresurs : (_kind == 2 ? spr_modificenemy : spr_modificmap);
+};
+// Выбранный уровень модификации.
+mod_row_level = function(_kind) {
+    return _kind == 1 ? global.mod_res_level : (_kind == 2 ? global.mod_enemy_level : global.mod_map_level);
+};
+mod_row_set_level = function(_kind, _lvl) {
+    if (_kind == 1) global.mod_res_level = _lvl;
+    else if (_kind == 2) global.mod_enemy_level = _lvl;
+    else global.mod_map_level = _lvl;
 };
 
 // Level circles inside a modification row (positions из арта строки:

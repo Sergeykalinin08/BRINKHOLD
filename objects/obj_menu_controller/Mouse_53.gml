@@ -47,25 +47,23 @@ if (global.current_screen == 0) {
         }
     }
     // Модификации
-    for (var k = 1; k <= 2; k++) {
+    for (var k = 1; k <= 3; k++) {
         var row = mod_row_rect(lay, k);
         if (!row.visible) continue;
-        var lvl = k == 1 ? global.mod_res_level : global.mod_enemy_level;
+        var lvl = mod_row_level(k);
+        var n_circles = mod_row_circles(k);
         // Квадрат слева: включает/выключает выбранный уровень (центр квадрата в арте — x 43).
         var qc = lay.ox + 43 * lay.kx;
         var qs = 28.5 * min(lay.kx, lay.ky);
         if (mx >= qc - qs && mx <= qc + qs && my >= row.y + row.h / 2 - qs && my <= row.y + row.h / 2 + qs) {
-            if (lvl > 0) {
-                if (k == 1) global.mod_res_level = 0; else global.mod_enemy_level = 0;
-            }
+            if (lvl > 0) mod_row_set_level(k, 0);
             exit;
         }
         // Кружки уровней: выбор, повторный клик по тому же снимает выбор
-        for (var i = 1; i <= 5; i++) {
+        for (var i = 1; i <= n_circles; i++) {
             var c = mod_lvl_circle(row, i - 1, lay);
             if (point_distance(mx, my, c.x, c.y) <= c.r + 6) {
-                var nv = (lvl == i) ? 0 : i;
-                if (k == 1) global.mod_res_level = nv; else global.mod_enemy_level = nv;
+                mod_row_set_level(k, lvl == i ? 0 : i);
                 exit;
             }
         }

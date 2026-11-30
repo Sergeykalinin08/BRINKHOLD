@@ -3,9 +3,14 @@ if(!instance_exists(campaign))exit;
 var faction=campaign.corners[corner].faction;
 var foot=y+global.tile_height/2;
 if(zone==10) {
-    var borders=campaign_borders(faction);
-    var index=abs(floor(x)*13+floor(y)*7) mod array_length(borders);
-    campaign_draw_asset(borders[index],x,foot,global.tile_width/sprite_get_width(borders[index]),c_white,1);
+    var line=campaign_wall_line(grid_x,grid_y,corner);
+    if(!day_line_active(line)) {
+        // Линия закрыта: стены нет — остаётся обычная плитка биома (её рисует obj_romb).
+    } else {
+        var borders=campaign_borders(faction);
+        var index=abs(floor(x)*13+floor(y)*7) mod array_length(borders);
+        campaign_draw_asset(borders[index],x,foot,global.tile_width/sprite_get_width(borders[index]),c_white,1);
+    }
 } else if(point_id>=0) {
     var p=campaign.points[point_id];
     if(p.cleared)exit;

@@ -172,6 +172,7 @@
     {"id":{"name":"spr_minet1","path":"sprites/spr_minet1/spr_minet1.yy",},},
     {"id":{"name":"spr_modificationconfirm","path":"sprites/spr_modificationconfirm/spr_modificationconfirm.yy",},},
     {"id":{"name":"spr_modificenemy","path":"sprites/spr_modificenemy/spr_modificenemy.yy",},},
+    {"id":{"name":"spr_modificmap","path":"sprites/spr_modificmap/spr_modificmap.yy",},},
     {"id":{"name":"spr_modificresurs","path":"sprites/spr_modificresurs/spr_modificresurs.yy",},},
     {"id":{"name":"spr_mushrooms1","path":"sprites/spr_mushrooms1/spr_mushrooms1.yy",},},
     {"id":{"name":"spr_mushrooms2","path":"sprites/spr_mushrooms2/spr_mushrooms2.yy",},},
