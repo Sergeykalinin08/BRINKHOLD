@@ -5,7 +5,8 @@ var foot=y+global.tile_height/2;
 if(zone==10) {
     var line=campaign_wall_line(grid_x,grid_y,corner);
     if(!day_line_active(line)) {
-        // Линия закрыта: стены нет — остаётся обычная плитка биома (её рисует obj_romb).
+        // Линия закрыта (враги сюда не идут): стены нет — остаётся обычная
+        // плитка биома от obj_romb.
     } else {
         var borders=campaign_borders(faction);
         var index=abs(floor(x)*13+floor(y)*7) mod array_length(borders);
