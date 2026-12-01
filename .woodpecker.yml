@@ -1,6 +1,8 @@
 # Пайплайн BRINKHOLD (Woodpecker CI).
 # Запускается автоматически при каждом push в main. Четыре шага выполняются
 # последовательно; при падении любого шага последующие не запускаются.
+# Шаги развёртывания работают с Docker-хостом через сокет; адрес хоста из
+# контейнера шага — host.docker.internal (extra_hosts: host-gateway).
 when:
   - event: [push, manual]
     branch: [main]
@@ -23,13 +25,14 @@ steps:
   # Шаг 2. Автоматическая раскатка собранной версии на Staging.
   - name: deploy-staging
     image: docker:24-cli
-    network_mode: host
+    extra_hosts:
+      - host.docker.internal:host-gateway
     commands:
       - VERSION=$(echo "$CI_COMMIT_SHA" | cut -c1-8)
       - export APP_VERSION=$VERSION
       - docker compose -f docker-compose.staging.yml up -d
       - sleep 3
-      - wget -q -O - http://localhost:8081/health
+      - wget -q -O - http://host.docker.internal:8081/health
     environment:
       APP_TOKEN_STAGING:
         from_secret: app_token_staging
@@ -40,10 +43,11 @@ steps:
   # в образ приложения не входят. При падении Production не обновляется.
   - name: e2e-staging
     image: node:20-alpine
-    network_mode: host
+    extra_hosts:
+      - host.docker.internal:host-gateway
     commands:
       - VERSION=$(echo "$CI_COMMIT_SHA" | cut -c1-8)
-      - E2E_BASE_URL=http://localhost:8081 EXPECTED_VERSION=$VERSION node tests/e2e/deployed.e2e.cjs
+      - E2E_BASE_URL=http://host.docker.internal:8081 EXPECTED_VERSION=$VERSION node tests/e2e/deployed.e2e.cjs
     environment:
       APP_TOKEN:
         from_secret: app_token_staging
@@ -51,14 +55,15 @@ steps:
   # Шаг 4. Автоматическая раскатка той же проверенной версии на Production.
   - name: deploy-production
     image: docker:24-cli
-    network_mode: host
+    extra_hosts:
+      - host.docker.internal:host-gateway
     commands:
       - VERSION=$(echo "$CI_COMMIT_SHA" | cut -c1-8)
       - export APP_VERSION=$VERSION
       - docker compose -f docker-compose.production.yml up -d
       - sleep 3
-      - wget -q -O - http://localhost:8082/health
-      - wget -q -O - http://localhost:8082/version
+      - wget -q -O - http://host.docker.internal:8082/health
+      - wget -q -O - http://host.docker.internal:8082/version
     environment:
       APP_TOKEN_PRODUCTION:
         from_secret: app_token_production
