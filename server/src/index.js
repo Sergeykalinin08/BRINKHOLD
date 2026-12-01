@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
       `brinkhold_uptime_seconds ${uptime}`,
       '# HELP brinkhold_requests_total Всего запросов.',
       '# TYPE brinkhold_requests_total counter',
-      // ДЕФЕКТ (демонстрация остановки пайплайна): строка со значением метрики удалена
+      `brinkhold_requests_total ${metrics.requestsTotal}`,
       '# HELP brinkhold_errors_total Всего ошибок (5xx и отказанные запросы).',
       '# TYPE brinkhold_errors_total counter',
       `brinkhold_errors_total ${metrics.errorsTotal}`,
