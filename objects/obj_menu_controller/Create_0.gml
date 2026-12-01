@@ -1,5 +1,5 @@
 global.current_screen = 0;
-global.difficulty = 1;
+global.difficulty = 5;
 global.mod_res_level = 0;
 global.mod_enemy_level = 0;
 global.mod_map_level = 0;
