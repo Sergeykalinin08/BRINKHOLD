@@ -52,7 +52,7 @@ class Store {
     if (typeof next !== 'object' || next === null || Array.isArray(next)) {
       throw new Error('state must be an object');
     }
-    this.state = {...this.state, data: next.data ?? this.state.data};
+    this.state = {...this.state, data: {...this.state.data, ...(next.data ?? {})}};
     this.save();
   }
 }
