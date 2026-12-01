@@ -46,19 +46,21 @@ for (var i = 0; i < total_res; i++) {
     
     var amount = variable_global_get(res_var_name);
     // Количество — спрайты-цифры spr_0res..spr_9res (нативный размер),
-    // по центру оранжевого окна справа от иконки.
+    // по центру оранжевого окна справа от иконки, зазор между цифрами 3 px.
     var amount_text = string(amount);
     var dw = sprite_get_width(spr_0res) * k;
     var dh = sprite_get_height(spr_0res) * k;
+    var dgap = 3 * k;
     var orange_x = cell_x + orange_offset_x;
     var orange_y = cell_y + orange_offset_y;
-    var digits_w = string_length(amount_text) * dw;
+    var n = string_length(amount_text);
+    var digits_w = n * dw + (n - 1) * dgap;
     var digits_x = orange_x + (orange_rect_w - digits_w) / 2;
     var digits_y = orange_y + (orange_rect_h - dh) / 2;
-    for (var di = 1; di <= string_length(amount_text); di++) {
+    for (var di = 1; di <= n; di++) {
         var dchar = string_char_at(amount_text, di);
         draw_sprite_ext(asset_get_index("spr_" + dchar + "res"), 0,
-            digits_x + (di - 1) * dw, digits_y, k, k, 0, c_white, 1);
+            digits_x + (di - 1) * (dw + dgap), digits_y, k, k, 0, c_white, 1);
     }
     
     if (gui_mx >= cell_x && gui_mx <= cell_x + cell_width &&
