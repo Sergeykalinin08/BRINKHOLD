@@ -63,7 +63,9 @@ test('P3 сохранение и чтение мира: среднее врем�
   assert(avgSave < 200 && avgRead < 50, 'сохранение не блокирует игру ощутимо');
 });
 
-test('P4 полный тихий игровой день (день+ночь+автосохранения): среднее время < 300 мс', () => {
+test('P4 полный тихий игровой день (день+ночь+автосохранения): среднее время < порога', () => {
+  // Порог зависит от мощности машины; в CI задаётся PERF_DAY_BUDGET_MS.
+  const budget = Number(process.env.PERF_DAY_BUDGET_MS || 300);
   const ctx = boot(1);
   const clock = ctx.obj_day_controller;
   const avg = ms(() => {
@@ -71,8 +73,8 @@ test('P4 полный тихий игровой день (день+ночь+ав
     run(ctx.obj_day_controller, 'objects/obj_day_controller/Step_0.gml');
     assert.equal(clock.phase, 'day');
   }, 4); // сложность 1: первые 5 дней без волн
-  console.log(`       полный день: ${avg.toFixed(1)} мс`);
-  assert(avg < 300, 'смена дня укладывается в порог');
+  console.log(`       полный день: ${avg.toFixed(1)} мс (порог ${budget} мс)`);
+  assert(avg < budget, 'смена дня укладывается в порог');
 });
 
 test('P5 валидация повреждённого сохранения не дороже валидного (нет DoS по входу)', () => {

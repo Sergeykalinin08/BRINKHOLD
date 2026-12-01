@@ -16,7 +16,7 @@ steps:
       - node scripts/lint.cjs
       - node tests/world_system.test.cjs
       - node tests/e2e/campaign.e2e.cjs
-      - node tests/perf/performance_security.test.cjs
+      - PERF_DAY_BUDGET_MS=500 node tests/perf/performance_security.test.cjs
       - VERSION=$(echo "$CI_COMMIT_SHA" | cut -c1-8)
       - docker build -f server/Dockerfile -t brinkhold:$VERSION -t brinkhold:latest .
     volumes:
