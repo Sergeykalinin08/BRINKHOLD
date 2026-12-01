@@ -1,0 +1,20 @@
+# Контур Staging. Управляется только пайплайном Woodpecker (шаг deploy-staging).
+# Версия образа задаётся переменной APP_VERSION (коммит), токен — секретом.
+services:
+  brinkhold-staging:
+    image: brinkhold:${APP_VERSION:-latest}
+    container_name: brinkhold-staging
+    environment:
+      APP_ENV: staging
+      APP_VERSION: ${APP_VERSION:-latest}
+      PORT: 3000
+      APP_TOKEN: ${APP_TOKEN_STAGING:?токен staging задаётся секретом пайплайна}
+      DATA_DIR: /data
+    ports:
+      - "8081:3000"
+    volumes:
+      - brinkhold-staging-data:/data
+    restart: unless-stopped
+
+volumes:
+  brinkhold-staging-data:

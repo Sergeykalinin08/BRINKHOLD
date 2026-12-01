@@ -1,0 +1,12 @@
+.git
+Игра
+sprites
+fonts
+rooms
+objects
+datafiles
+options
+scripts
+*.md
+docker-compose*.yml
+tests

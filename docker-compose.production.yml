@@ -1,0 +1,20 @@
+# Контур Production. Управляется только пайплайном Woodpecker (шаг deploy-production),
+# после успешного прохождения e2e на Staging. Данные и токен отделены от Staging.
+services:
+  brinkhold-production:
+    image: brinkhold:${APP_VERSION:-latest}
+    container_name: brinkhold-production
+    environment:
+      APP_ENV: production
+      APP_VERSION: ${APP_VERSION:-latest}
+      PORT: 3000
+      APP_TOKEN: ${APP_TOKEN_PRODUCTION:?токен production задаётся секретом пайплайна}
+      DATA_DIR: /data
+    ports:
+      - "8082:3000"
+    volumes:
+      - brinkhold-production-data:/data
+    restart: unless-stopped
+
+volumes:
+  brinkhold-production-data:
